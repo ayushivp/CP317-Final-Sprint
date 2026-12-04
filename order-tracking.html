@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Your Order | The Espresso Edit</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .tracking-page {
+      max-width: 650px;
+      margin: 70px auto;
+      padding: 0 24px;
+    }
+
+    .tracking-page h1 {
+      font-family: Georgia, serif;
+      font-size: 42px;
+      font-weight: normal;
+      margin-bottom: 12px;
+    }
+
+    .tracking-form {
+      display: flex;
+      gap: 10px;
+      margin: 30px 0;
+    }
+
+    .tracking-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font: inherit;
+    }
+
+    .tracking-form button {
+      padding: 14px 22px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: white;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .tracking-result {
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+      margin-top: 25px;
+    }
+
+    .tracking-result h2 {
+      font-family: Georgia, serif;
+      font-weight: normal;
+    }
+
+    .tracking-status {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 18px 0;
+    }
+
+    .tracking-items {
+      padding-left: 20px;
+      line-height: 1.9;
+    }
+
+    #tracking-message {
+      min-height: 24px;
+      color: var(--accent);
+    }
+
+    @media (max-width: 500px) {
+      .tracking-form {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <a href="index.html" class="wordmark">THE ESPRESSO EDIT.</a>
+    <nav class="main-nav">
+      <a href="index.html#collection">SHOP</a>
+      <a href="index.html#about">ABOUT</a>
+    </nav>
+    <a href="cart/cart.html" class="cart-link">CART</a>
+  </header>
+
+  <main class="tracking-page">
+    <p class="eyebrow">ORDER SUPPORT</p>
+    <h1>Track your order.</h1>
+    <p>Enter your order number to view your latest order details and status.</p>
+
+    <form class="tracking-form" id="tracking-form">
+      <input
+        type="text"
+        id="order-number"
+        placeholder="e.g. EE-ABC123"
+        aria-label="Order number"
+        required
+      >
+      <button type="submit">FIND ORDER</button>
+    </form>
+
+    <p id="tracking-message" role="status"></p>
+
+    <section class="tracking-result" id="tracking-result" hidden>
+      <p class="eyebrow">ORDER DETAILS</p>
+      <h2 id="result-order-number"></h2>
+      <p id="result-date"></p>
+      <p class="tracking-status" id="result-status"></p>
+
+      <h3>Items</h3>
+      <ul class="tracking-items" id="result-items"></ul>
+
+      <p><strong>Order total: </strong><span id="result-total"></span></p>
+    </section>
+  </main>
+
+  <script src="orders.js"></script>
+  <script>
+    const form = document.getElementById("tracking-form");
+    const message = document.getElementById("tracking-message");
+    const result = document.getElementById("tracking-result");
+
+    function money(cents) {
+      return "$" + (cents / 100).toFixed(2);
+    }
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const orderNumber = document.getElementById("order-number").value.trim();
+      const orders = Orders.loadOrders();
+      const order = Orders.findOrder(orders, orderNumber);
+
+      result.hidden = true;
+
+      if (!order) {
+        message.textContent = "We couldn't find an order with that number. Please check and try again.";
+        return;
+      }
+
+      message.textContent = "";
+      result.hidden = false;
+
+      document.getElementById("result-order-number").textContent =
+        order.orderNumber;
+
+      document.getElementById("result-date").textContent =
+        "Placed on " + new Date(order.placedAt).toLocaleDateString("en-CA");
+
+      document.getElementById("result-status").textContent =
+        "Current status: " + (order.status || "Placed");
+
+      const itemsList = document.getElementById("result-items");
+      itemsList.innerHTML = "";
+
+      order.items.forEach(function(item) {
+        const li = document.createElement("li");
+        li.textContent =
+          item.name + " × " + item.quantity + " — " +
+          money(item.priceCents * item.quantity);
+        itemsList.appendChild(li);
+      });
+
+      document.getElementById("result-total").textContent =
+        money(order.totals.totalCents);
+    });
+  </script>
+</body>
+</html>

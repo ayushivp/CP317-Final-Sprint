@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipping & Returns | The Espresso Edit</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .shipping-page {
+            background: var(--background);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        .site-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 25px 7%;
+            border-bottom: 1px solid var(--line);
+            background: var(--background);
+            gap: 25px;
+        }
+
+        .site-logo,
+        .footer-brand a {
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 15px;
+            letter-spacing: 2px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .site-logo span,
+        .footer-brand a span {
+            color: var(--accent);
+        }
+
+        .site-nav {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .site-nav a {
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            transition: color 0.2s ease;
+        }
+
+        .site-nav a:hover {
+            color: var(--accent);
+        }
+
+        /* SHIPPING HERO */
+        .shipping-hero {
+            padding: 105px 24px 90px;
+            text-align: center;
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .shipping-eyebrow {
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: var(--muted);
+        }
+
+        .shipping-hero h1 {
+            font-family: Georgia, serif;
+            font-weight: 400;
+            font-size: clamp(42px, 7vw, 76px);
+            margin: 22px 0 15px;
+            letter-spacing: -2px;
+        }
+
+        .shipping-hero p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* INTRO */
+        .shipping-intro {
+            max-width: 650px;
+            margin: auto;
+            padding: 65px 24px 35px;
+            text-align: center;
+            font-family: Georgia, serif;
+            font-size: 22px;
+            line-height: 1.7;
+        }
+
+        /* POLICY SECTIONS */
+        .shipping-sections {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 15px 24px 100px;
+        }
+
+        .shipping-item {
+            display: grid;
+            grid-template-columns: 75px 1fr;
+            gap: 25px;
+            padding: 35px 0;
+            border-top: 1px solid var(--line);
+        }
+
+        .shipping-number {
+            font-family: Georgia, serif;
+            font-size: 30px;
+            color: var(--accent);
+        }
+
+        .shipping-item h2 {
+            font-family: Georgia, serif;
+            font-weight: 400;
+            font-size: 25px;
+            margin: 0 0 12px;
+        }
+
+        .shipping-item p {
+            max-width: 650px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.9;
+            margin: 0;
+        }
+
+        /* CONTACT NOTE */
+        .shipping-note {
+            margin-top: 55px;
+            padding: 35px;
+            background: var(--surface);
+            text-align: center;
+        }
+
+        .shipping-note h2 {
+            font-family: Georgia, serif;
+            font-weight: 400;
+            font-size: 27px;
+        }
+
+        .shipping-note p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .shipping-note a {
+            display: inline-block;
+            margin-top: 15px;
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 10px;
+            letter-spacing: 2px;
+            border-bottom: 1px solid var(--accent);
+            padding-bottom: 6px;
+        }
+
+        /* FOOTER */
+        .site-footer {
+            padding: 55px 7% 25px;
+            border-top: 1px solid var(--line);
+            background: var(--surface);
+        }
+
+        .footer-main {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            padding-bottom: 45px;
+        }
+
+        .footer-brand p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin-top: 15px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .footer-links span {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 12px;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--line);
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: 1.5px;
+        }
+
+        /* MOBILE */
+        @media (max-width: 650px) {
+            .site-header {
+                flex-direction: column;
+                padding: 22px 15px;
+            }
+
+            .site-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 16px;
+            }
+
+            .footer-main {
+                flex-direction: column;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+            }
+
+            .shipping-hero {
+                padding: 75px 20px;
+            }
+
+            .shipping-item {
+                grid-template-columns: 40px 1fr;
+                gap: 15px;
+            }
+
+            .shipping-number {
+                font-size: 23px;
+            }
+
+            .shipping-item h2 {
+                font-size: 21px;
+            }
+
+            .shipping-note {
+                padding: 25px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="shipping-page">
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <a href="index.html" class="site-logo">
+            THE ESPRESSO EDIT<span>.</span>
+        </a>
+
+        <nav class="site-nav">
+            <a href="index.html">SHOP</a>
+            <a href="features.html">FEATURES</a>
+            <a href="journal.html">JOURNAL</a>
+            <a href="index.html#about">ABOUT</a>
+            <a href="cart/cart.html">CART</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- HERO -->
+        <section class="shipping-hero">
+            <span class="shipping-eyebrow">A LITTLE HOUSEKEEPING</span>
+            <h1>Shipping & Returns.</h1>
+            <p>Good things deserve a little care, from checkout to delivery.</p>
+        </section>
+
+        <!-- INTRO -->
+        <div class="shipping-intro">
+            Your coffee essentials, thoughtfully selected.
+            Here's what to know when placing an order with us.
+        </div>
+
+        <!-- POLICY CONTENT -->
+        <section class="shipping-sections">
+
+            <article class="shipping-item">
+                <span class="shipping-number">01</span>
+                <div>
+                    <h2>Shipping Information</h2>
+                    <p>Available shipping options and applicable costs are displayed during checkout. Delivery availability and costs may vary depending on your destination.</p>
+                </div>
+            </article>
+
+            <article class="shipping-item">
+                <span class="shipping-number">02</span>
+                <div>
+                    <h2>Order Processing</h2>
+                    <p>Every order is reviewed before dispatch. Processing times may vary depending on product availability and order volume.</p>
+                </div>
+            </article>
+
+            <article class="shipping-item">
+                <span class="shipping-number">03</span>
+                <div>
+                    <h2>Delivery Estimates</h2>
+                    <p>Estimated delivery information will be shared when available. Delivery times are not guaranteed and may be affected by carrier delays.</p>
+                </div>
+            </article>
+
+            <article class="shipping-item">
+                <span class="shipping-number">04</span>
+                <div>
+                    <h2>Returns & Exchanges</h2>
+                    <p>Need help with an item? Contact our support team to discuss a return or exchange. Items should be unused and in their original packaging, subject to applicable return conditions.</p>
+                </div>
+            </article>
+
+            <article class="shipping-item">
+                <span class="shipping-number">05</span>
+                <div>
+                    <h2>Refunds</h2>
+                    <p>Once a return is approved, refunds are issued to the original payment method. The time it takes to appear may depend on your payment provider.</p>
+                </div>
+            </article>
+
+            <article class="shipping-item">
+                <span class="shipping-number">06</span>
+                <div>
+                    <h2>A Little Something Went Wrong?</h2>
+                    <p>If an item arrives damaged or isn't what you ordered, reach out to our support team with your order details so we can review the issue.</p>
+                </div>
+            </article>
+
+            <!-- CONTACT -->
+            <div class="shipping-note">
+                <h2>We're Here to Help.</h2>
+                <p>Questions about an order? Our support team is here to help make things right.</p>
+                <a href="index.html#about">GET IN TOUCH</a>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-main">
+
+            <div class="footer-brand">
+                <a href="index.html">THE ESPRESSO EDIT<span>.</span></a>
+                <p>A considered collection for the everyday coffee ritual.</p>
+            </div>
+
+            <div class="footer-links">
+                <span>EXPLORE</span>
+                <a href="index.html">Shop</a>
+                <a href="shipping.html">Shipping & Returns</a>
+                <a href="faqs.html">FAQs</a>
+                <a href="index.html#about">Contact</a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 THE ESPRESSO EDIT.</span>
+            <span>MADE FOR THE LOVE OF COFFEE.</span>
+        </div>
+    </footer>
+
+</div>
+
+</body>
+</html>
