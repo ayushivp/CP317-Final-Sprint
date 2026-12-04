@@ -1,4 +1,5 @@
-let products = [
+
+const products = [
   {
     id: "espresso-machine-1",
     name: "Espresso Machine No. 01",
@@ -18,20 +19,6 @@ let products = [
     tag: "THE SECOND EDIT"
   }
 ];
-const PRODUCTS_KEY = "espresso-edit-products";
-
-// Load the products saved by the admin page
-const savedProducts = localStorage.getItem(PRODUCTS_KEY);
-
-if (savedProducts !== null) {
-  try {
-    products = JSON.parse(savedProducts);
-  } catch (error) {
-    console.error("Could not load saved products:", error);
-  }
-} else {
-  localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
-}
 
 const STORAGE_KEY = "espresso-edit-cart";
 
@@ -47,7 +34,6 @@ function saveCart(cart) {
 function formatProductPrice(cents) {
   return `$${(cents / 100).toFixed(2)}`;
 }
-
 
 function renderProducts(filteredProducts = products) {
   const productGrid = document.getElementById("product-grid");
@@ -71,22 +57,15 @@ function renderProducts(filteredProducts = products) {
     card.className = "product-card";
 
     card.innerHTML = `
-      <a href="product.html?id=${encodeURIComponent(product.id)}" class="product-image product-card-link">
+      <div class="product-image">
         <img src="${product.image}" alt="${product.name}">
         <span class="product-tag">${product.tag}</span>
-      </a>
+      </div>
 
       <div class="product-information">
         <p class="product-category">${product.categoryLabel}</p>
-
-        <h3 class="product-name">
-          <a href="product.html?id=${encodeURIComponent(product.id)}">
-            ${product.name}
-          </a>
-        </h3>
-
+        <h3 class="product-name">${product.name}</h3>
         <p class="product-price">${formatProductPrice(product.priceCents)}</p>
-
         <button class="add-to-cart" type="button">
           ADD TO CART
         </button>
@@ -94,13 +73,6 @@ function renderProducts(filteredProducts = products) {
     `;
 
     const addButton = card.querySelector(".add-to-cart");
-
-    // ADMIN-02: show out-of-stock products and disable their button
-    if (window.Inventory && Inventory.stockOf(product) === 0) {
-      addButton.disabled = true;
-      addButton.textContent = "OUT OF STOCK";
-      card.classList.add("out-of-stock");
-    }
 
     addButton.addEventListener("click", () => {
       addProductToCart(product, addButton);
@@ -110,17 +82,8 @@ function renderProducts(filteredProducts = products) {
   });
 }
 
-
 function addProductToCart(product, button) {
   const cart = getCart();
-
-  // ADMIN-02: don't let the cart go over the stock level
-  if (window.Inventory && Inventory.availableToAdd(product, cart.getItems()) === 0) {
-    const originalLabel = button.textContent;
-    button.textContent = "NO MORE IN STOCK";
-    setTimeout(() => { button.textContent = originalLabel; }, 1500);
-    return;
-  }
 
   cart.addItem({
     id: product.id,
