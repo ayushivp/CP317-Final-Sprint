@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Your Order | The Espresso Edit</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .track-form { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin: 26px 0 10px; }
+    .track-form div { display: flex; flex-direction: column; gap: 6px; }
+    .track-form label { font-size: 11px; letter-spacing: 1.5px; color: #77736a; }
+    .track-form input { padding: 11px 12px; font: inherit; border: 1px solid #d8d2c7; background: #fffefa; min-width: 240px; }
+    .track-form button { padding: 12px 22px; font: inherit; letter-spacing: 1.5px; cursor: pointer; background: #25241f; color: #fffefa; border: none; }
+    .track-error { color: #a33a2b; min-height: 20px; }
+    .track-result { margin-top: 20px; padding: 24px; border: 1px solid #d8d2c7; background: #fffefa; max-width: 720px; }
+    .track-result h3 { margin: 0 0 4px; }
+    .status-now { font-size: 13px; letter-spacing: 1.5px; font-weight: 600; margin: 10px 0 18px; }
+    .steps { display: flex; gap: 0; margin: 10px 0 24px; list-style: none; padding: 0; }
+    .steps li { flex: 1; text-align: center; font-size: 11px; letter-spacing: 1px; color: #a19c92; padding-top: 14px; border-top: 3px solid #e6e1d8; }
+    .steps li.reached { color: #25241f; border-top-color: #25241f; }
+    .steps.cancelled li { color: #a19c92; border-top-color: #e6e1d8; }
+    .cancel-note { color: #a33a2b; font-weight: 600; }
+    .track-items { list-style: none; padding: 0; margin: 0 0 14px; }
+    .track-items li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eee8de; font-size: 14px; }
+    .track-total { display: flex; justify-content: space-between; font-weight: 600; margin-top: 8px; }
+    .history { font-size: 12px; color: #77736a; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="wordmark">THE ESPRESSO EDIT.</a>
+    <nav class="main-nav">
+      <a href="index.html#collection">SHOP</a>
+      <a href="features.html">FEATURES</a>
+      <a href="journal.html">JOURNAL</a>
+      <a href="index.html#about">ABOUT</a>
+      <a href="shipping.html">SHIPPING & RETURNS</a>
+      <a href="faqs.html">FAQs</a>
+      <a href="track.html">TRACK ORDER</a>
+    </nav>
+    <a href="cart/cart.html" class="cart-link">CART</a>
+  </header>
+
+  <main class="collection">
+    <p class="eyebrow">ORDER STATUS</p>
+    <h2>Track your order.</h2>
+    <p>Enter the order number from your confirmation page and the email you used at checkout.</p>
+
+    <form id="track-form" class="track-form" novalidate>
+      <div>
+        <label for="order-number">ORDER NUMBER</label>
+        <input id="order-number" placeholder="EE-XXXXXXX" autocomplete="off">
+      </div>
+      <div>
+        <label for="order-email">EMAIL</label>
+        <input id="order-email" type="email" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <button type="submit">TRACK</button>
+    </form>
+    <p id="track-error" class="track-error" role="alert"></p>
+
+    <section id="track-result" class="track-result" hidden aria-live="polite"></section>
+  </main>
+
+  <script src="orders.js"></script>
+  <script>
+    const STEPS = ["Placed", "Processing", "Shipped", "Delivered"];
+    const money = (c) => "$" + (c / 100).toFixed(2);
+    const when = (iso) => new Date(iso).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" });
+
+    function el(tag, text, cls) {
+      const e = document.createElement(tag);
+      if (text !== undefined) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
+    }
+
+    function show(order) {
+      const box = document.getElementById("track-result");
+      box.innerHTML = "";
+      const status = order.status || "Placed";
+
+      box.append(el("h3", "Order " + order.orderNumber));
+      box.append(el("p", "Placed " + when(order.placedAt)));
+      box.append(el("p", "STATUS: " + status.toUpperCase(), "status-now" + (status === "Cancelled" ? " cancel-note" : "")));
+
+      const steps = el("ol", undefined, "steps" + (status === "Cancelled" ? " cancelled" : ""));
+      const reached = STEPS.indexOf(status);
+      STEPS.forEach((s, i) => steps.append(el("li", s.toUpperCase(), i <= reached ? "reached" : "")));
+      box.append(steps);
+
+      const items = el("ul", undefined, "track-items");
+      order.items.forEach((i) => {
+        const li = el("li");
+        li.append(el("span", `${i.name} × ${i.quantity}`), el("span", money(i.priceCents * i.quantity)));
+        items.append(li);
+      });
+      box.append(items);
+      const total = el("div", undefined, "track-total");
+      total.append(el("span", "Total (incl. HST)"), el("span", money(order.totals.totalCents)));
+      box.append(total);
+
+      if (Array.isArray(order.statusHistory) && order.statusHistory.length) {
+        const h = el("div", undefined, "history");
+        h.append(el("p", "UPDATES"));
+        order.statusHistory.forEach((u) => h.append(el("p", `${when(u.at)} — ${u.status}`)));
+        box.append(h);
+      }
+      box.hidden = false;
+    }
+
+    function lookup(number, email) {
+      const err = document.getElementById("track-error");
+      document.getElementById("track-result").hidden = true;
+      if (!String(number).trim() || !String(email).trim()) {
+        err.textContent = "Enter both your order number and email.";
+        return;
+      }
+      const order = Orders.findOrderForCustomer(Orders.loadOrders(), number, email);
+      if (!order) {
+        err.textContent = "We couldn't find an order with that number and email. Check your confirmation page.";
+        return;
+      }
+      err.textContent = "";
+      show(order);
+    }
+
+    document.getElementById("track-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      lookup(document.getElementById("order-number").value, document.getElementById("order-email").value);
+    });
+
+    // Pre-fill from the confirmation page link (track.html?order=EE-...)
+    const pre = new URLSearchParams(location.search).get("order");
+    if (pre) document.getElementById("order-number").value = pre;
+
+    // Refresh if the admin changes the status in another tab
+    window.addEventListener("storage", (e) => {
+      if (e.key === Orders.ORDERS_KEY && !document.getElementById("track-result").hidden) {
+        lookup(document.getElementById("order-number").value, document.getElementById("order-email").value);
+      }
+    });
+  </script>
+</body>
+</html>

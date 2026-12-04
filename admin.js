@@ -1,25 +1,6 @@
 const PRODUCTS_KEY = "espresso-edit-products";
 
-const defaultProducts = [
-  {
-    id: "espresso-machine-1",
-    name: "Espresso Machine No. 01",
-    category: "machines",
-    categoryLabel: "ESPRESSO MACHINE",
-    priceCents: 24999,
-    image: "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=900&q=85",
-    tag: "THE FIRST EDIT"
-  },
-  {
-    id: "espresso-machine-2",
-    name: "Espresso Machine No. 02",
-    category: "machines",
-    categoryLabel: "ESPRESSO MACHINE",
-    priceCents: 15999,
-    image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85",
-    tag: "THE SECOND EDIT"
-  }
-];
+const defaultProducts = copyDefaultProducts(); // starting catalogue: products-data.js
 
 function getProducts() {
   const saved = localStorage.getItem(PRODUCTS_KEY);
@@ -184,7 +165,7 @@ document.getElementById("product-form").addEventListener("submit", event => {
   };
 
   const updatedProducts = id
-    ? products.map(item => item.id === id ? product : item)
+    ? products.map(item => item.id === id ? { ...item, ...product } : item) // keep fields set elsewhere, e.g. stock
     : [...products, product];
 
   saveProducts(updatedProducts);

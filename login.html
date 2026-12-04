@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Sign In | The Espresso Edit</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .login-box { max-width: 380px; margin: 40px 0; }
+    .login-box label { display: block; font-size: 11px; letter-spacing: 1.5px; color: #77736a; margin: 16px 0 6px; }
+    .login-box input { width: 100%; padding: 11px 12px; font: inherit; border: 1px solid #d8d2c7; background: #fffefa; box-sizing: border-box; }
+    .login-box button { margin-top: 22px; width: 100%; padding: 13px; font: inherit; letter-spacing: 1.5px; cursor: pointer; background: #25241f; color: #fffefa; border: none; }
+    .login-error { color: #a33a2b; font-size: 13px; min-height: 20px; margin-top: 12px; }
+    .login-hint { color: #77736a; font-size: 12px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="wordmark">THE ESPRESSO EDIT.</a>
+    <nav class="main-nav"><a href="index.html">VIEW STORE</a></nav>
+    <span>ADMIN</span>
+  </header>
+
+  <main class="collection">
+    <p class="eyebrow">STORE MANAGEMENT</p>
+    <h2>Admin sign in.</h2>
+
+    <form id="login-form" class="login-box" novalidate>
+      <label for="username">USERNAME</label>
+      <input id="username" name="username" autocomplete="username" required>
+      <label for="password">PASSWORD</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">SIGN IN</button>
+      <p id="login-error" class="login-error" role="alert"></p>
+      <p class="login-hint">Prototype test account: <strong>admin</strong> / <strong>espresso2026</strong></p>
+    </form>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const next = params.get("next");
+    const target = /^[a-z-]+\.html$/.test(next || "") ? next : "admin.html";
+    if (Auth.isSignedIn()) location.replace(target);
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ok = Auth.signIn(
+        document.getElementById("username").value,
+        document.getElementById("password").value
+      );
+      if (ok) {
+        location.replace(target);
+      } else {
+        document.getElementById("login-error").textContent = "Incorrect username or password.";
+        document.getElementById("password").value = "";
+        document.getElementById("password").focus();
+      }
+    });
+  </script>
+</body>
+</html>

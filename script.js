@@ -1,24 +1,18 @@
+let products = copyDefaultProducts(); // starting catalogue: products-data.js
+const PRODUCTS_KEY = "espresso-edit-products";
 
-const products = [
-  {
-    id: "espresso-machine-1",
-    name: "Espresso Machine No. 01",
-    category: "machines",
-    categoryLabel: "ESPRESSO MACHINE",
-    priceCents: 24999,
-    image: "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=900&q=85",
-    tag: "THE FIRST EDIT"
-  },
-  {
-    id: "espresso-machine-2",
-    name: "Espresso Machine No. 02",
-    category: "machines",
-    categoryLabel: "ESPRESSO MACHINE",
-    priceCents: 15999,
-    image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85",
-    tag: "THE SECOND EDIT"
+// Load the products saved by the admin page
+const savedProducts = localStorage.getItem(PRODUCTS_KEY);
+
+if (savedProducts !== null) {
+  try {
+    products = JSON.parse(savedProducts);
+  } catch (error) {
+    console.error("Could not load saved products:", error);
   }
-];
+} else {
+  localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+}
 
 const STORAGE_KEY = "espresso-edit-cart";
 
@@ -29,6 +23,13 @@ function getCart() {
 
 function saveCart(cart) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(cart.getItems()));
+}
+
+// Admin-entered text is escaped before it goes into the page (prevents HTML/script injection)
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 function formatProductPrice(cents) {
@@ -57,14 +58,16 @@ function renderProducts(filteredProducts = products) {
     card.className = "product-card";
 
     card.innerHTML = `
-      <div class="product-image">
-        <img src="${product.image}" alt="${product.name}">
-        <span class="product-tag">${product.tag}</span>
-      </div>
+      <a href="product.html?id=${encodeURIComponent(product.id)}" class="product-image product-card-link">
+        <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}">
+        <span class="product-tag">${escapeHtml(product.tag)}</span>
+      </a>
 
       <div class="product-information">
-        <p class="product-category">${product.categoryLabel}</p>
-        <h3 class="product-name">${product.name}</h3>
+        <p class="product-category">${escapeHtml(product.categoryLabel)}</p>
+        <h3 class="product-name">
+          <a href="product.html?id=${encodeURIComponent(product.id)}">${escapeHtml(product.name)}</a>
+        </h3>
         <p class="product-price">${formatProductPrice(product.priceCents)}</p>
         <button class="add-to-cart" type="button">
           ADD TO CART
@@ -73,6 +76,13 @@ function renderProducts(filteredProducts = products) {
     `;
 
     const addButton = card.querySelector(".add-to-cart");
+
+    // ADMIN-02: show out-of-stock products and disable their button
+    if (window.Inventory && Inventory.stockOf(product) === 0) {
+      addButton.disabled = true;
+      addButton.textContent = "OUT OF STOCK";
+      card.classList.add("out-of-stock");
+    }
 
     addButton.addEventListener("click", () => {
       addProductToCart(product, addButton);
@@ -84,6 +94,14 @@ function renderProducts(filteredProducts = products) {
 
 function addProductToCart(product, button) {
   const cart = getCart();
+
+  // ADMIN-02: don't let the cart go over the stock level
+  if (window.Inventory && Inventory.availableToAdd(product, cart.getItems()) === 0) {
+    const originalLabel = button.textContent;
+    button.textContent = "NO MORE IN STOCK";
+    setTimeout(() => { button.textContent = originalLabel; }, 1500);
+    return;
+  }
 
   cart.addItem({
     id: product.id,
@@ -116,26 +134,16 @@ function updateHeaderCartCount() {
 function setupFilters() {
   const filterButtons = document.querySelectorAll(".filter-button");
   const searchInput = document.getElementById("product-search");
+  const sortSelect = document.getElementById("product-sort");
 
   let activeCategory = "all";
 
+  // Filter by category + search, then sort (catalog.js)
   function applyFilters() {
-    const searchTerm = searchInput
-      ? searchInput.value.toLowerCase().trim()
-      : "";
-
-    const filteredProducts = products.filter(product => {
-      const matchesCategory =
-        activeCategory === "all" || product.category === activeCategory;
-
-      const matchesSearch =
-        product.name.toLowerCase().includes(searchTerm) ||
-        product.categoryLabel.toLowerCase().includes(searchTerm);
-
-      return matchesCategory && matchesSearch;
-    });
-
-    renderProducts(filteredProducts);
+    const searchTerm = searchInput ? searchInput.value : "";
+    const sortMode = sortSelect ? sortSelect.value : "default";
+    const filtered = Catalog.filterProducts(products, activeCategory, searchTerm);
+    renderProducts(Catalog.sortProducts(filtered, sortMode));
   }
 
   filterButtons.forEach(button => {
@@ -151,6 +159,10 @@ function setupFilters() {
 
   if (searchInput) {
     searchInput.addEventListener("input", applyFilters);
+  }
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", applyFilters);
   }
 }
 

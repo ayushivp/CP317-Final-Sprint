@@ -18,6 +18,16 @@ function findOrder(orders, orderNumber) {
   return (orders || []).find((o) => String(o.orderNumber).toUpperCase() === wanted) || null;
 }
 
+// Customer lookup (CUST-03): order number AND the email used at checkout must match,
+// so one customer can't read another customer's order just by guessing a number.
+function findOrderForCustomer(orders, orderNumber, email) {
+  const order = findOrder(orders, orderNumber);
+  if (!order) return null;
+  const wanted = String(email || "").trim().toLowerCase();
+  const saved = String((order.shipTo && order.shipTo.email) || "").trim().toLowerCase();
+  return wanted && wanted === saved ? order : null;
+}
+
 // Returns a NEW list with one order's status changed (and the change logged).
 function updateOrderStatus(orders, orderNumber, newStatus, now = new Date()) {
   if (!ORDER_STATUSES.includes(newStatus)) {
@@ -75,7 +85,7 @@ function saveOrders(orders) {
 
 const Orders = {
   ORDERS_KEY, ORDER_STATUSES,
-  findOrder, updateOrderStatus, filterOrdersByStatus, summarizeOrders,
+  findOrder, findOrderForCustomer, updateOrderStatus, filterOrdersByStatus, summarizeOrders,
   loadOrders, saveOrders,
 };
 

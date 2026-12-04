@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inventory | The Espresso Edit</title>
   <link rel="stylesheet" href="style.css">
+  <script src="auth.js"></script>
+  <script>Auth.requireAdmin();</script>
   <style>
     .inventory-table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 14px; }
     .inventory-table th, .inventory-table td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #d8d2c7; }
@@ -28,6 +30,7 @@
       <a href="admin-inventory.html">INVENTORY</a>
       <a href="admin-orders.html">ORDERS</a>
       <a href="index.html">VIEW STORE</a>
+      <a href="login.html" onclick="Auth.signOut()">SIGN OUT</a>
     </nav>
     <span>ADMIN</span>
   </header>
@@ -54,6 +57,7 @@
   </main>
 
   <script src="cart/cart.js"></script>
+  <script src="products-data.js"></script>
   <script src="script.js"></script>
   <script src="inventory.js"></script>
   <script>

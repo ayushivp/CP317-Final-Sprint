@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Orders | The Espresso Edit</title>
   <link rel="stylesheet" href="style.css">
+  <script src="auth.js"></script>
+  <script>Auth.requireAdmin();</script>
   <style>
     .orders-tools { display: flex; gap: 12px; align-items: center; margin: 18px 0 8px; font-size: 13px; }
     .orders-tools select, .orders-table select { padding: 7px 8px; font: inherit; font-size: 13px; border: 1px solid #d8d2c7; background: #fffefa; }
@@ -31,6 +33,7 @@
       <a href="admin-inventory.html">INVENTORY</a>
       <a href="admin-orders.html">ORDERS</a>
       <a href="index.html">VIEW STORE</a>
+      <a href="login.html" onclick="Auth.signOut()">SIGN OUT</a>
     </nav>
     <span>ADMIN</span>
   </header>

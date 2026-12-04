@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Product Management | The Espresso Edit</title>
   <link rel="stylesheet" href="style.css">
+  <script src="auth.js"></script>
+  <script>Auth.requireAdmin();</script>
 </head>
 <body>
 
@@ -15,6 +17,7 @@
       <a href="admin-inventory.html">INVENTORY</a>
       <a href="admin-orders.html">ORDERS</a>
       <a href="index.html">VIEW STORE</a>
+      <a href="login.html" onclick="Auth.signOut()">SIGN OUT</a>
     </nav>
     <span>ADMIN</span>
   </header>
@@ -25,7 +28,7 @@
         <p class="eyebrow">STORE MANAGEMENT</p>
         <h2>Manage products.</h2>
       </div>
-      <p>ADMIN PANEL</p>
+      <p>ADMIN PANEL · <button type="button" id="reset-demo" class="text-button">Reset demo data</button></p>
     </div>
 
     <form id="product-form">
@@ -86,6 +89,15 @@
     <p id="admin-message" role="status"></p>
   </main>
 
+  <script src="products-data.js"></script>
+  <script src="seed-data.js"></script>
   <script src="admin.js"></script>
+  <script>
+    document.getElementById("reset-demo").addEventListener("click", () => {
+      if (!confirm("Reset products, stock, cart and orders to the demo data?")) return;
+      Seed.resetDemoData();
+      location.reload();
+    });
+  </script>
 </body>
 </html>

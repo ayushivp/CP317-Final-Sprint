@@ -21,6 +21,14 @@ const tests = {
     assert.strictEqual(Orders.findOrder(orders, "EE-NOPE"), null);
   },
 
+  "customer lookup needs the matching email": () => {
+    const withEmail = orders.map((o) => ({ ...o, shipTo: { ...o.shipTo, email: "leane@example.com" } }));
+    assert.strictEqual(Orders.findOrderForCustomer(withEmail, "ee-aaa1", " Leane@Example.com ").orderNumber, "EE-AAA1");
+    assert.strictEqual(Orders.findOrderForCustomer(withEmail, "EE-AAA1", "someone@else.com"), null);
+    assert.strictEqual(Orders.findOrderForCustomer(withEmail, "EE-AAA1", ""), null);
+    assert.strictEqual(Orders.findOrderForCustomer(withEmail, "EE-NOPE", "leane@example.com"), null);
+  },
+
   "admin updates an order status": () => {
     const after = Orders.updateOrderStatus(orders, "EE-AAA1", "Shipped", NOW);
     assert.strictEqual(after[0].status, "Shipped");

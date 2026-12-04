@@ -155,6 +155,7 @@
         <p class="tax-note" id="confirm-ship-to"></p>
       </div>
 
+      <a id="track-link" href="../track.html" class="shop-link">Track this order</a>
       <a href="../index.html" class="shop-link">Continue shopping</a>
     </section>
   </main>
@@ -166,6 +167,7 @@
 
   <script src="cart.js"></script>
   <script src="checkout.js"></script>
+  <script src="../inventory.js"></script>
 
   <script>
     const STORAGE_KEY = "espresso-edit-cart";
@@ -239,6 +241,7 @@
       document.getElementById("confirmation-view").hidden = false;
       document.getElementById("confirm-number").textContent = order.orderNumber;
       document.getElementById("confirm-email").textContent = order.shipTo.email;
+      document.getElementById("track-link").href = "../track.html?order=" + encodeURIComponent(order.orderNumber);
       renderItems(document.getElementById("confirm-items"), order.items);
       document.getElementById("confirm-subtotal").textContent = money(order.totals.subtotalCents);
       document.getElementById("confirm-tax").textContent = money(order.totals.taxCents);
@@ -264,9 +267,29 @@
         return;
       }
 
+      // ADMIN-02: make sure everything is still in stock
+      const stockProducts = Inventory.loadInventoryProducts();
+      const stockProblems = Inventory.checkCartStock(cart.getItems(), stockProducts);
+      if (stockProblems.length > 0) {
+        message.textContent = stockProblems
+          .map((p) => p.available === 0
+            ? `${p.name} is out of stock.`
+            : `Only ${p.available} of ${p.name} left (you have ${p.wanted}).`)
+          .join(" ") + " Please update your bag.";
+        return;
+      }
+
       const order = Checkout.createOrder(cart.getItems(), values);
       try {
+        // Save to order history (used by order tracking + admin orders)
+        const history = JSON.parse(localStorage.getItem(Checkout.ORDERS_KEY) || "[]");
+        localStorage.setItem(Checkout.ORDERS_KEY,
+          JSON.stringify(Checkout.addOrderToHistory(history, order)));
         localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+        // Lower stock for what was bought
+        if (stockProducts.length > 0) {
+          Inventory.saveInventoryProducts(Inventory.reduceStockForOrder(stockProducts, order.items));
+        }
         localStorage.setItem(STORAGE_KEY, "[]"); // empty the bag
       } catch (e) { /* storage unavailable: still show the confirmation */ }
       message.textContent = "";

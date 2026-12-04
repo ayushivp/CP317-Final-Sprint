@@ -1,7 +1,7 @@
 // Unit tests for CHK-1 (checkout + tax). Run with:  node cart/checkout.test.js
 
 const assert = require("assert");
-const { calculateOrderTotals, validateCheckout, createOrder } = require("./checkout.js");
+const { calculateOrderTotals, validateCheckout, createOrder, addOrderToHistory } = require("./checkout.js");
 
 const NOW = new Date(2026, 10, 13); // 13 Nov 2026
 
@@ -85,6 +85,20 @@ const tests = {
     const saved = JSON.stringify(order);
     assert.ok(!saved.includes("4242 4242"));
     assert.ok(!saved.includes("123\""), "CVV must not be stored");
+  },
+
+  "new orders start with status Placed": () => {
+    assert.strictEqual(createOrder([machine], goodForm, NOW).status, "Placed");
+  },
+
+  "orders are added to the history, newest first": () => {
+    const first = createOrder([machine], goodForm, new Date(2026, 10, 1));
+    const second = createOrder([machine2], goodForm, new Date(2026, 10, 2));
+    let history = addOrderToHistory([], first);
+    history = addOrderToHistory(history, second);
+    assert.strictEqual(history.length, 2);
+    assert.strictEqual(history[0].orderNumber, second.orderNumber);
+    assert.strictEqual(addOrderToHistory(history, second).length, 2, "same order is not saved twice");
   },
 
   "cannot place an order with an empty cart": () => {

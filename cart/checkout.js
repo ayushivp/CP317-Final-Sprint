@@ -116,10 +116,18 @@ function createOrder(items, form, now = new Date()) {
       postalCode: clean(form.postalCode).toUpperCase(),
     },
     cardLast4: digitsOnly(form.cardNumber).slice(-4),
+    status: "Placed", // updated later by admin order management (ADMIN-03)
   };
 }
 
-const Checkout = { HST_RATE, PROVINCES, calculateOrderTotals, validateCheckout, createOrder };
+// Adds an order to the saved order history (newest first). Returns a NEW list.
+// Order tracking (CUST-03) and admin order management (ADMIN-03) read this list.
+function addOrderToHistory(history, order) {
+  const list = Array.isArray(history) ? history : [];
+  return [order, ...list.filter((o) => o.orderNumber !== order.orderNumber)];
+}
+
+const Checkout = { HST_RATE, PROVINCES, ORDERS_KEY: "espresso-edit-orders", calculateOrderTotals, validateCheckout, createOrder, addOrderToHistory };
 
 if (typeof window !== "undefined") {
   window.Checkout = Checkout;

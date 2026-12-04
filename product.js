@@ -2,24 +2,7 @@
 const PRODUCTS_KEY = "espresso-edit-products";
 const STORAGE_KEY = "espresso-edit-cart";
 
-const defaultProducts = [
-  {
-    id: "espresso-machine-1",
-    name: "Espresso Machine No. 01",
-    categoryLabel: "ESPRESSO MACHINE",
-    priceCents: 24999,
-    image: "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=900&q=85",
-    tag: "THE FIRST EDIT"
-  },
-  {
-    id: "espresso-machine-2",
-    name: "Espresso Machine No. 02",
-    categoryLabel: "ESPRESSO MACHINE",
-    priceCents: 15999,
-    image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85",
-    tag: "THE SECOND EDIT"
-  }
-];
+const defaultProducts = copyDefaultProducts(); // starting catalogue: products-data.js
 
 function getProducts() {
   try {
@@ -33,6 +16,13 @@ function getProducts() {
     console.error("Could not load products:", error);
     return defaultProducts;
   }
+}
+
+// Admin-entered text is escaped before it goes into the page (prevents HTML/script injection)
+function esc(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 function formatPrice(cents) {
@@ -64,8 +54,8 @@ function loadProduct() {
         <div class="product-main-image">
           <img
             id="main-product-image"
-            src="${product.image}"
-            alt="${product.name}"
+            src="${esc(product.image)}"
+            alt="${esc(product.name)}"
           >
 
           <span class="product-zoom-hint">⌕ ZOOM</span>
@@ -76,21 +66,21 @@ function loadProduct() {
       <div class="product-detail-information">
 
         ${product.tag ? `
-          <p class="product-detail-tag">${product.tag}</p>
+          <p class="product-detail-tag">${esc(product.tag)}</p>
         ` : ""}
 
         <p class="eyebrow">
-          ${product.categoryLabel || "THE ESPRESSO EDIT"}
+          ${esc(product.categoryLabel || "THE ESPRESSO EDIT")}
         </p>
 
-        <h1>${product.name}</h1>
+        <h1>${esc(product.name)}</h1>
 
         <p class="product-detail-price">
           ${formatPrice(product.priceCents)}
         </p>
 
         <p class="product-detail-description">
-          ${product.description || "Discover the details behind this edition."}
+          ${esc(product.description || "Discover the details behind this edition.")}
         </p>
 
         <div class="product-detail-actions">
@@ -113,7 +103,7 @@ function loadProduct() {
 
           <ul>
             ${product.features.map(feature => `
-              <li>${feature}</li>
+              <li>${esc(feature)}</li>
             `).join("")}
           </ul>
         </details>
@@ -122,14 +112,14 @@ function loadProduct() {
       ${product.materials ? `
         <details>
           <summary>MATERIALS</summary>
-          <p>${product.materials}</p>
+          <p>${esc(product.materials)}</p>
         </details>
       ` : ""}
 
       ${product.dimensions ? `
         <details>
           <summary>DIMENSIONS</summary>
-          <p>${product.dimensions}</p>
+          <p>${esc(product.dimensions)}</p>
         </details>
       ` : ""}
 
@@ -139,7 +129,7 @@ function loadProduct() {
 
           <ul>
             ${product.inBox.map(item => `
-              <li>${item}</li>
+              <li>${esc(item)}</li>
             `).join("")}
           </ul>
         </details>
@@ -148,7 +138,7 @@ function loadProduct() {
       ${product.warranty ? `
         <details>
           <summary>WARRANTY INFORMATION</summary>
-          <p>${product.warranty}</p>
+          <p>${esc(product.warranty)}</p>
         </details>
       ` : ""}
 
@@ -161,6 +151,11 @@ function loadProduct() {
   // Add product to cart
   const addButton = container.querySelector(".product-detail-add");
 
+  if (window.Inventory && Inventory.stockOf(product) === 0) {
+    addButton.disabled = true;
+    addButton.textContent = "OUT OF STOCK";
+  }
+
   addButton.addEventListener("click", () => {
     if (!window.Cart) {
       alert("Cart could not be loaded.");
@@ -172,6 +167,12 @@ function loadProduct() {
     );
 
     const cart = new window.Cart(cartItems);
+
+    // ADMIN-02: respect stock levels
+    if (window.Inventory && Inventory.availableToAdd(product, cart.getItems()) === 0) {
+      addButton.textContent = Inventory.stockOf(product) === 0 ? "OUT OF STOCK" : "NO MORE IN STOCK";
+      return;
+    }
 
     cart.addItem({
       id: product.id,
@@ -220,4 +221,10 @@ function enableProductZoom() {
 }
 
 // LOAD PRODUCT PAGE
-document.addEventListener("DOMContentLoaded", loadProduct);
+document.addEventListener("DOMContentLoaded", () => {
+  loadProduct();
+  const count = document.getElementById("header-cart-count");
+  if (count && window.Cart) {
+    count.textContent = new window.Cart(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")).getItemCount();
+  }
+});
